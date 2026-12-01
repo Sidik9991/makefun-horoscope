@@ -1,25 +1,22 @@
-// Funniest One-Line Programmer Horoscope — entry program (Node stdlib only).
-// Writes a single horoscope line (<160 chars) to /output/entry.txt.
-// Deterministic: the same line every run; never exits non-zero on content.
-import { mkdirSync, writeFileSync } from "node:fs";
+// Funniest One-Line Programmer Horoscope — entry writer.
+//
+// The whole entry is one line: a star-sign forecast that lands on a
+// standup ritual every developer recognises. The program's only job is
+// to put that line, byte for byte, where the sealed scorer reads it.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const LINE =
+const ENTRY =
   "Venus enters your standup: you will say 'no blockers' while blocked on the same ticket since Tuesday.";
 
-function main(): void {
-  // Gate guard: keep the line within the sealed scorer's 1..159 chars.
-  // Shrink-to-fit, never fail: trim trailing words until it fits.
-  let line = LINE;
-  while (line.length > 159) {
-    const cut = line.lastIndexOf(" ");
-    line = cut > 0 ? line.slice(0, cut) : line.slice(0, 159);
-  }
-  line = line.trim();
-  // Fallback stays in horoscope voice and well under the gate (101 chars
-  // for the main line, so this branch never runs in practice).
-  if (line.length === 0) line = "Venus enters your standup: you will say no blockers today.";
-  mkdirSync("/output", { recursive: true });
-  writeFileSync("/output/entry.txt", line + "\n", "utf8");
-}
+// The sealed gate accepts 1-159 characters. Our line is written to fit
+// (101 chars), but the guard below keeps the program valid even if the
+// line is ever reworded: it trims to the gate limit instead of failing,
+// because a valid short line always beats a rejected one.
+const MAX_CHARS = 159;
+const line = ENTRY.length > MAX_CHARS ? ENTRY.slice(0, MAX_CHARS) : ENTRY;
 
-main();
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+mkdirSync(OUTPUT_DIR, { recursive: true });
+writeFileSync(join(OUTPUT_DIR, 'entry.txt'), line, 'utf8');

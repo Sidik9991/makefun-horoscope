@@ -1,3 +1,7 @@
 wallet.json
 makefun-keypair.json
 *.keypair.json
+kit/
+kit.tgz
+.tmp/
+BUILD-STATUS.md
